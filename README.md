@@ -2,11 +2,11 @@
 
 
 # MedicalNet
-This repository contains a Pytorch implementation of [Med3D: Transfer Learning for 3D Medical Image Analysis](https://arxiv.org/abs/1904.00625). 
-Many studies have shown that the performance on deep learning is significantly affected by volume of training data. The MedicalNet project aggregated the dataset with diverse modalities, target organs, and pathologies to to build relatively large datasets. Based on this dataset, a series of 3D-ResNet pre-trained models and corresponding transfer-learning training code are provided.
+This repository contains a PyTorch implementation of [Med3D: Transfer Learning for 3D Medical Image Analysis](https://arxiv.org/abs/1904.00625).
+Many studies have shown that the performance on deep learning is significantly affected by volume of training data. The MedicalNet project aggregated the dataset with diverse modalities, target organs, and pathologies to build relatively large datasets. Based on this dataset, a series of 3D-ResNet pre-trained models and corresponding transfer-learning training code are provided.
 
 ### License
-MedicalNet is released under the MIT License (refer to the LICENSE file for detailso).
+MedicalNet is released under the MIT License (refer to the LICENSE file for details).
 
 ### Citing MedicalNet
 If you use this code or pre-trained models, please cite the following:
@@ -74,12 +74,14 @@ We transferred the above pre-trained models to the multi-class segmentation task
 
 
 ### Contents
-1. [Requirements](#Requirements)
-2. [Installation](#Installation)
-3. [Demo](#Demo)
-4. [Experiments](#Experiments)
-5. [TODO](#TODO)
-6. [Acknowledgement](#Acknowledgement)
+1. [Requirements](#requirements)
+2. [Installation](#installation)
+3. [Code Overview](#code-overview)
+4. [Training Configuration](#training-configuration)
+5. [Demo](#demo)
+6. [Experiments](#experiments)
+7. [TODO](#todo)
+8. [Acknowledgement](#acknowledgement)
 
 ### Requirements
 - Python 3.7.0
@@ -92,31 +94,71 @@ We transferred the above pre-trained models to the multi-class segmentation task
 - pip install -r requirements.txt
 
 
+### Code Overview
+
+The main entry points are [train.py](train.py) and [test.py](test.py). Both use the configuration in [setting.py](setting.py), the model factory in [model.py](model.py), and the MRBrainS18 dataset implementation.
+
+| File or directory | Purpose |
+| --- | --- |
+| [setting.py](setting.py) | Defines command-line arguments in `parse_opts()`, including data paths, network settings, and training options. |
+| [model.py](model.py) | Builds the selected 3D-ResNet in `generate_model()`, configures CPU/GPU execution, and loads pre-trained weights when requested for training. It also separates existing and new-layer parameters for fine-tuning. |
+| [models/resnet.py](models/resnet.py) | Implements the 3D-ResNet architectures and segmentation output layers. |
+| [datasets/brains18.py](datasets/brains18.py) | Implements `BrainS18Dataset`, which reads NIfTI volumes and applies preprocessing for training or testing. |
+| [train.py](train.py) | Creates the model, optimizer, and data loader; runs segmentation training; and saves checkpoints. |
+| [test.py](test.py) | Loads a trained checkpoint, predicts segmentation masks, and evaluates foreground classes using Dice scores. |
+| [utils/](utils/) | Provides logging and file-reading helpers. |
+
+For training, the flow is: parse options -> create the model and load pre-trained weights -> configure the optimizer -> prepare the dataset and data loader -> train and save checkpoints.
+
+For testing, `test.py` sets the phase to `test`, loads the checkpoint specified by `--resume_path`, prepares the test data, and runs prediction and evaluation.
+
+### Training Configuration
+
+The following defaults come from [setting.py](setting.py). Their use is implemented in [model.py](model.py), [train.py](train.py), and [test.py](test.py).
+
+| Argument | Default | Meaning |
+| --- | --- | --- |
+| `--model_depth` | `50` | Selects the 3D-ResNet depth. The model factory supports `10`, `18`, `34`, `50`, `101`, `152`, and `200`. |
+| `--resnet_shortcut` | `B` | Selects shortcut type `A` or `B`. Match the architecture of the pre-trained checkpoint; see the model settings in the Demo section. |
+| `--pretrain_path` | `pretrain/resnet_50.pth` | Path to the pre-trained checkpoint loaded by `generate_model()` when the phase is not `test` and this path is non-empty. |
+| `--resume_path` | Empty string | Checkpoint path. Training attempts to restore model and optimizer state when the file exists; testing loads model weights from this path. This is separate from `--pretrain_path`. |
+| `--n_seg_classes` | `2` | Number of segmentation output classes, including background. Match this to the dataset labels. |
+| `--gpu_id` | `None` (not specified) | One or more GPU IDs, such as `--gpu_id 0` or `--gpu_id 0 1`. Supply IDs for CUDA execution; they are not selected automatically by the parser. |
+| `--no_cuda` | `False` | Flag that disables CUDA for model execution. This does not remove the PyTorch dependency. |
+| `--data_root` | `./data` | Root directory used to resolve image and label paths from the image list. |
+| `--img_list` | `./data/train.txt` | Path to the image list. Use a validation/test list when running `test.py`. |
+
+The model depth and shortcut type must match the selected checkpoint. `test.py` sets the phase to `test` internally, so the pre-trained checkpoint is not loaded through `--pretrain_path` during testing.
+
 ### Demo
-- Structure of data directories
-```
-MedicalNet is used to transfer the pre-trained model to other datasets (here the MRBrainS18 dataset is used as an example).
+
+#### Structure of data directories
+
+MedicalNet is used to transfer the pre-trained model to other datasets (here the MRBrainS18 dataset is used as an example). The layout below includes the `data/` and `pretrain/` directories used after preparing the demo data and downloaded weights; they are not included in a fresh clone.
+
+```text
 MedicalNet/
-    |--datasets/：Data preprocessing module
-    |   |--brains18.py：MRBrainS18 data preprocessing script
-    |	|--models/：Model construction module
-    |   |--resnet.py：3D-ResNet network build script
-    |--utils/：tools
-    |   |--logger.py：Logging script
-    |--toy_data/：For CI test
-    |--data/：Data storage module
-    |   |--MRBrainS18/：MRBrainS18 dataset
-    |	|   |--images/：source image named with patient ID
-    |	|   |--labels/：mask named with patient ID
-    |   |--train.txt: training data lists
-    |   |--val.txt: validation data lists
-    |--pretrain/：Pre-trained models storage module
-    |--model.py: Network processing script
-    |--setting.py: Parameter setting script
-    |--train.py: MRBrainS18 training demo script
-    |--test.py: MRBrainS18 testing demo script
-    |--requirement.txt: Dependent library list
-    |--README.md
+|-- datasets/                # Data loading and preprocessing
+|   |-- brains18.py          # MRBrainS18 dataset implementation
+|-- models/                  # Model architectures
+|   |-- resnet.py            # 3D-ResNet implementation
+|-- utils/                   # Helper functions
+|   |-- file_process.py      # File-reading helpers
+|   |-- logger.py            # Logging helper
+|-- toy_data/                # Small dataset for CI testing
+|-- data/                    # Demo data (prepare separately)
+|   |-- MRBrainS18/
+|   |   |-- images/          # Source images named by patient ID
+|   |   |-- labels/          # Corresponding segmentation masks
+|   |-- train.txt            # Training image and label paths
+|   |-- val.txt              # Validation image and label paths
+|-- pretrain/                # Downloaded pre-trained weights
+|-- model.py                 # Model creation and pre-trained weight loading
+|-- setting.py               # Command-line configuration
+|-- train.py                 # MRBrainS18 segmentation training
+|-- test.py                  # MRBrainS18 prediction and evaluation
+|-- requirements.txt         # Python dependencies
+|-- README.md
 ```
 
 - Network structure parameter settings
@@ -163,7 +205,7 @@ GPU：NVIDIA Tesla P40
 <table class="dataintable">
 <tr>
    <th class="dataintable">Network</th>
-   <th>Paramerers (M)</th>
+   <th>Parameters (M)</th>
    <th>Running time (s)</th>
 </tr>
 <tr>
@@ -208,7 +250,7 @@ GPU：NVIDIA Tesla P40
 Visualization of the segmentation results of our approach vs. the comparison ones after the same training epochs. 
 It has demonstrated that the efficiency for training convergence and accuracy based on our MedicalNet pre-trained models.
 ```
-<img src="images/efficiency.gif" width="812" hegiht="294" align=mid />
+<img src="images/efficiency.gif" width="812" height="294" align=mid />
 
 
 ```
