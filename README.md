@@ -3,10 +3,10 @@
 
 # MedicalNet
 This repository contains a Pytorch implementation of [Med3D: Transfer Learning for 3D Medical Image Analysis](https://arxiv.org/abs/1904.00625). 
-Many studies have shown that the performance on deep learning is significantly affected by volume of training data. The MedicalNet project aggregated the dataset with diverse modalities, target organs, and pathologies to to build relatively large datasets. Based on this dataset, a series of 3D-ResNet pre-trained models and corresponding transfer-learning training code are provided.
+Many studies have shown that the performance on deep learning is significantly affected by volume of training data. The MedicalNet project aggregated the dataset with diverse modalities, target organs, and pathologies to build relatively large datasets. Based on this dataset, a series of 3D-ResNet pre-trained models and corresponding transfer-learning training code are provided.
 
 ### License
-MedicalNet is released under the MIT License (refer to the LICENSE file for detailso).
+MedicalNet is released under the MIT License (refer to the LICENSE file for details).
 
 ### Citing MedicalNet
 If you use this code or pre-trained models, please cite the following:
@@ -99,7 +99,7 @@ MedicalNet is used to transfer the pre-trained model to other datasets (here the
 MedicalNet/
     |--datasets/：Data preprocessing module
     |   |--brains18.py：MRBrainS18 data preprocessing script
-    |	|--models/：Model construction module
+    |--models/：Model construction module
     |   |--resnet.py：3D-ResNet network build script
     |--utils/：tools
     |   |--logger.py：Logging script
@@ -115,7 +115,7 @@ MedicalNet/
     |--setting.py: Parameter setting script
     |--train.py: MRBrainS18 training demo script
     |--test.py: MRBrainS18 testing demo script
-    |--requirement.txt: Dependent library list
+    |--requirements.txt: Dependent library list
     |--README.md
 ```
 
@@ -163,7 +163,7 @@ GPU：NVIDIA Tesla P40
 <table class="dataintable">
 <tr>
    <th class="dataintable">Network</th>
-   <th>Paramerers (M)</th>
+   <th>Parameters (M)</th>
    <th>Running time (s)</th>
 </tr>
 <tr>
@@ -208,7 +208,7 @@ GPU：NVIDIA Tesla P40
 Visualization of the segmentation results of our approach vs. the comparison ones after the same training epochs. 
 It has demonstrated that the efficiency for training convergence and accuracy based on our MedicalNet pre-trained models.
 ```
-<img src="images/efficiency.gif" width="812" hegiht="294" align=mid />
+<img src="images/efficiency.gif" width="812" height="294" align=mid />
 
 
 ```
