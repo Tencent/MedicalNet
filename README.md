@@ -2,11 +2,11 @@
 
 
 # MedicalNet
-This repository contains a Pytorch implementation of [Med3D: Transfer Learning for 3D Medical Image Analysis](https://arxiv.org/abs/1904.00625). 
-Many studies have shown that the performance on deep learning is significantly affected by volume of training data. The MedicalNet project aggregated the dataset with diverse modalities, target organs, and pathologies to to build relatively large datasets. Based on this dataset, a series of 3D-ResNet pre-trained models and corresponding transfer-learning training code are provided.
+This repository contains a PyTorch implementation of [Med3D: Transfer Learning for 3D Medical Image Analysis](https://arxiv.org/abs/1904.00625). 
+Many studies have shown that the performance on deep learning is significantly affected by volume of training data. The MedicalNet project aggregated the dataset with diverse modalities, target organs, and pathologies to build relatively large datasets. Based on this dataset, a series of 3D-ResNet pre-trained models and corresponding transfer-learning training code are provided.
 
 ### License
-MedicalNet is released under the MIT License (refer to the LICENSE file for detailso).
+MedicalNet is released under the MIT License (refer to the LICENSE file for details).
 
 ### Citing MedicalNet
 If you use this code or pre-trained models, please cite the following:
@@ -97,25 +97,25 @@ We transferred the above pre-trained models to the multi-class segmentation task
 ```
 MedicalNet is used to transfer the pre-trained model to other datasets (here the MRBrainS18 dataset is used as an example).
 MedicalNet/
-    |--datasets/：Data preprocessing module
-    |   |--brains18.py：MRBrainS18 data preprocessing script
-    |	|--models/：Model construction module
-    |   |--resnet.py：3D-ResNet network build script
-    |--utils/：tools
-    |   |--logger.py：Logging script
-    |--toy_data/：For CI test
-    |--data/：Data storage module
-    |   |--MRBrainS18/：MRBrainS18 dataset
-    |	|   |--images/：source image named with patient ID
-    |	|   |--labels/：mask named with patient ID
+    |--datasets/: Data preprocessing module
+    |   |--brains18.py: MRBrainS18 data preprocessing script
+    |--models/: Model construction module
+    |   |--resnet.py: 3D-ResNet network build script
+    |--utils/: tools
+    |   |--logger.py: Logging script
+    |--toy_data/: For CI test
+    |--data/: Data storage module
+    |   |--MRBrainS18/: MRBrainS18 dataset
+    |   |   |--images/: source image named with patient ID
+    |   |   |--labels/: mask named with patient ID
     |   |--train.txt: training data lists
     |   |--val.txt: validation data lists
-    |--pretrain/：Pre-trained models storage module
+    |--pretrain/: Pre-trained models storage module
     |--model.py: Network processing script
     |--setting.py: Parameter setting script
     |--train.py: MRBrainS18 training demo script
     |--test.py: MRBrainS18 testing demo script
-    |--requirement.txt: Dependent library list
+    |--requirements.txt: Dependent library list
     |--README.md
 ```
 
@@ -158,19 +158,19 @@ python test.py --gpu_id 0 --resume_path trails/models/resnet_50_epoch_110_batch_
 ### Experiments
 - Computational Cost 
 ```
-GPU：NVIDIA Tesla P40
+GPU: NVIDIA Tesla P40
 ```
 <table class="dataintable">
 <tr>
    <th class="dataintable">Network</th>
-   <th>Paramerers (M)</th>
+   <th>Parameters (M)</th>
    <th>Running time (s)</th>
 </tr>
 <tr>
    <td>3D-ResNet10</td>
    <td>14.36</td>
    <td>0.18</td>
-</tr class="dataintable">
+</tr>
 <tr>
    <td>3D-ResNet18</td>
    <td>32.99</td>
@@ -208,7 +208,7 @@ GPU：NVIDIA Tesla P40
 Visualization of the segmentation results of our approach vs. the comparison ones after the same training epochs. 
 It has demonstrated that the efficiency for training convergence and accuracy based on our MedicalNet pre-trained models.
 ```
-<img src="images/efficiency.gif" width="812" hegiht="294" align=mid />
+<img src="images/efficiency.gif" width="812" height="294" align=mid />
 
 
 ```
@@ -300,13 +300,13 @@ Results of transfer MedicalNet pre-trained models to lung segmentation (LungSeg)
 </tr>
 </table>
 
-- Please refer to [Med3D: Transfer Learning for 3D Medical Image Analysis](https://arxiv.org/abs/1904.00625) for more details：
+- Please refer to [Med3D: Transfer Learning for 3D Medical Image Analysis](https://arxiv.org/abs/1904.00625) for more details.
 
 ### TODO
 - [x] 3D-ResNet series pre-trained models
 - [x] Transfer learning training code
 - [x] Training with multi-gpu
-- [ ] 3D efficient pre-trained models（e.g., 3D-MobileNet, 3D-ShuffleNet）
+- [ ] 3D efficient pre-trained models (e.g., 3D-MobileNet, 3D-ShuffleNet)
 - [ ] 2D medical pre-trained models
 - [x] Pre-trained MedicalNet models based on more medical dataset
 
