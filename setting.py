@@ -42,7 +42,7 @@ def parse_opts():
         '--save_intervals',
         default=10,
         type=int,
-        help='Interation for saving model')
+        help='Iteration interval for saving model')
     parser.add_argument(
         '--n_epochs',
         default=200,
@@ -95,12 +95,12 @@ def parse_opts():
         '--model',
         default='resnet',
         type=str,
-        help='(resnet | preresnet | wideresnet | resnext | densenet | ')
+        help='(resnet | preresnet | wideresnet | resnext | densenet)')
     parser.add_argument(
         '--model_depth',
         default=50,
         type=int,
-        help='Depth of resnet (10 | 18 | 34 | 50 | 101)')
+        help='Depth of resnet (10 | 18 | 34 | 50 | 101 | 152 | 200)')
     parser.add_argument(
         '--resnet_shortcut',
         default='B',
