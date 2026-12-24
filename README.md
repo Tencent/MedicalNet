@@ -77,9 +77,10 @@ We transferred the above pre-trained models to the multi-class segmentation task
 1. [Requirements](#Requirements)
 2. [Installation](#Installation)
 3. [Demo](#Demo)
-4. [Experiments](#Experiments)
-5. [TODO](#TODO)
-6. [Acknowledgement](#Acknowledgement)
+4. [How to Run the Script](#How-to-Run-the-Script)
+5. [Experiments](#Experiments)
+6. [TODO](#TODO)
+7. [Acknowledgement](#Acknowledgement)
 
 ### Requirements
 - Python 3.7.0
@@ -154,6 +155,56 @@ python train.py --gpu_id 0    # single-gpu training on gpu 0
 ```
 python test.py --gpu_id 0 --resume_path trails/models/resnet_50_epoch_110_batch_0.pth.tar --img_list data/val.txt
 ```
+
+### How to Run the Script
+This section summarizes how `train.py` and `test.py` are used. All options are defined in `setting.py`; run `python train.py --help` to list them.
+
+- Quick smoke test (CPU only, no download needed)
+
+  `--ci_test` makes `train.py` use the tiny sample in `toy_data/`, a small 3D-ResNet-10, one epoch and no pre-trained weights, so you can check that your environment works before preparing real data:
+```
+python train.py --ci_test
+```
+
+- Prepare the image list
+
+  `--img_list` points to a text file with one sample per line: the image path and the label path, separated by a single space and relative to `--data_root`. For example (see `toy_data/test_ci.txt`):
+```
+MRBrainS18/images/070.nii.gz MRBrainS18/labels/070.nii.gz
+```
+
+- Fine-tune a pre-trained model
+
+  Pick a pre-trained checkpoint and pass the matching `--model_depth` / `--resnet_shortcut` from the table in [Demo](#Demo). For example, to fine-tune 3D-ResNet-10 on a single GPU:
+```
+python train.py --gpu_id 0 --model resnet --model_depth 10 --resnet_shortcut B \
+    --pretrain_path pretrain/resnet_10.pth --data_root ./data --img_list ./data/train.txt \
+    --n_seg_classes 2 --batch_size 1 --n_epochs 200
+```
+  Checkpoints are written to `trails/models/` every `--save_intervals` iterations.
+
+- Evaluate a checkpoint
+```
+python test.py --gpu_id 0 --resume_path trails/models/resnet_50_epoch_110_batch_0.pth.tar --img_list data/val.txt
+```
+  `test.py` prints the mean Dice score for each foreground class.
+
+- Frequently used options
+
+| Option | Default | Description |
+| --- | --- | --- |
+| `--data_root` | `./data` | Root directory of the data |
+| `--img_list` | `./data/train.txt` | Image/label list file |
+| `--n_seg_classes` | `2` | Number of segmentation classes (including background) |
+| `--model_depth` | `50` | ResNet depth (10, 18, 34, 50, 101, 152, 200) |
+| `--resnet_shortcut` | `B` | Shortcut type (A or B), must match the pre-trained model |
+| `--pretrain_path` | `pretrain/resnet_50.pth` | Pre-trained weights to start from |
+| `--input_D/H/W` | `56 / 448 / 448` | Input volume size (depth / height / width) |
+| `--batch_size` | `1` | Batch size |
+| `--n_epochs` | `200` | Number of epochs |
+| `--learning_rate` | `0.001` | Initial learning rate (new layers use 100x this value) |
+| `--gpu_id` | none | GPU ids, e.g. `--gpu_id 0 1` for multi-GPU |
+| `--no_cuda` | off | Run on CPU |
 
 ### Experiments
 - Computational Cost 
